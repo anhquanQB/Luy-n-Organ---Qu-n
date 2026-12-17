@@ -1,0 +1,19 @@
+{
+  "name": "Organ & Piano Sight-Reading Tutor",
+  "short_name": "Organ Tutor",
+  "description": "Ứng dụng luyện đọc sheet nhạc, luyện ngón và kiểm tra cao độ đàn organ theo thời gian thực",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%232563eb'/%3E%3Crect x='34' y='48' width='124' height='96' rx='10' fill='%23f8fafc'/%3E%3Crect x='56' y='48' width='16' height='58' fill='%230f172a'/%3E%3Crect x='88' y='48' width='16' height='58' fill='%230f172a'/%3E%3Crect x='124' y='48' width='16' height='58' fill='%230f172a'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
