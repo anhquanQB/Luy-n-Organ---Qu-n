@@ -5,122 +5,129 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0b1120" />
   <link rel="manifest" href="manifest.json" />
-  <title>Organ Tutor — Luyện Đọc Sheet, Luyện Ngón &amp; Đúng Cao Độ</title>
+  <title>Organ Tutor</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <header class="topbar">
-      <div>
-        <h1>Organ &amp; Piano Sight-Reading Tutor</h1>
-        <p class="sub">Tự bật micro • Nhìn khuôn nhạc &amp; bàn phím • Bấm đúng báo XANH, nhả phím nhảy nốt tiếp</p>
+  <div class="app">
+    <!-- Thanh điều khiển gọn bằng icon + popup -->
+    <header class="bar">
+      <div class="brand">
+        <span class="icon-badge" aria-hidden="true">🎹</span>
+        <span class="title">Organ Tutor</span>
+        <button id="infoBtn" type="button" class="info-circle" title="Hướng dẫn & danh sách nốt">i</button>
       </div>
-      <div class="top-actions">
-        <label class="btn btn-primary" for="fileInput">Nạp MIDI / MusicXML / JSON</label>
+
+      <div class="actions">
+        <label for="fileInput" class="icon-btn" title="Nạp file MIDI / MusicXML / JSON">📂</label>
         <input id="fileInput" type="file" accept=".mid,.midi,.xml,.musicxml,.json" hidden />
-        <select id="songSelect" aria-label="Chọn bài tập">
-          <option value="scale_c">1. Gam Đô Trưởng (C4 → C5) — Luyện ngón cơ bản</option>
-          <option value="twinkle">2. Twinkle / Chúc Bé Ngủ — Đọc nốt &amp; ngân</option>
-          <option value="ode">3. Ode to Joy — Quãng bước &amp; nhịp</option>
-          <option value="chords">4. Hợp âm &amp; ngắt quãng mẫu</option>
+
+        <select id="songSelect" title="Chọn bài mẫu">
+          <option value="scale_c">Gam C4→C5</option>
+          <option value="twinkle">Twinkle</option>
+          <option value="ode">Ode to Joy</option>
+          <option value="chords">Hợp âm &amp; ngắt</option>
         </select>
-        <select id="modeSelect" aria-label="Chế độ luyện">
-          <option value="wait_release">Chế độ: Bấm đúng (XANH) → Nhả phím nhảy nốt</option>
-          <option value="wait_hit">Chế độ: Bấm đúng (XANH) → Nhảy ngay</option>
-          <option value="free_check">Chế độ: Tự do soi cao độ &amp; khuôn nhạc</option>
+
+        <select id="modeSelect" title="Chế độ luyện">
+          <option value="wait_release">Đúng → Nhả → Tiếp</option>
+          <option value="wait_hit">Đúng → Tiếp ngay</option>
+          <option value="free_check">Soi tự do</option>
         </select>
+
+        <button id="drillPopupBtn" type="button" class="icon-btn" title="Sinh bài luyện ngón">🏋️</button>
+        <button id="resetBtn" type="button" class="icon-btn" title="Làm lại từ đầu">↺</button>
+        <button id="prevBtn" type="button" class="icon-btn" title="Nốt trước">◀</button>
+        <button id="skipBtn" type="button" class="icon-btn" title="Bỏ qua nốt này">▶</button>
       </div>
     </header>
 
-    <section class="feedback-banner neutral" id="feedbackBanner">
-      <div class="feedback-main">
-        <span class="badge" id="statusBadge">ĐANG KHỞI TẠO</span>
-        <strong id="statusTitle">Đang bật micro tự động...</strong>
-      </div>
-      <div class="feedback-metrics" id="metricsText">
-        Cao độ nghe được: -- | Mục tiêu: -- | Độ lệch: -- cent | Trạng thái phím: --
-      </div>
+    <!-- Dải trạng thái xanh/đỏ -->
+    <section id="statusBanner" class="banner neutral">
+      <span id="statusDot" class="state-pill">MIC</span>
+      <strong id="statusMsg">Đang khởi tạo micro...</strong>
+      <span id="statusMeta" class="meta">--</span>
     </section>
 
-    <section class="card drill-card">
-      <div class="card-head">
-        <h2>Bộ Sinh Bài Luyện Ngón Tự Động</h2>
-        <span class="sub-inline">Tạo nhanh bài chạy gam, quãng hoặc hợp âm rải theo tông và hướng đánh</span>
+    <!-- Khuôn nhạc -->
+    <section class="panel">
+      <div class="panel-top">
+        <span class="panel-label">🎼 Khuôn nhạc</span>
+        <span id="stepBadge" class="pill">1/8</span>
       </div>
-      <div class="drill-controls">
-        <select id="drillTypeSelect" aria-label="Loại bài luyện ngón">
+      <canvas id="staffCanvas" width="980" height="220"></canvas>
+      <div id="noteHint" class="note-hint">--</div>
+    </section>
+
+    <!-- Bàn phím -->
+    <section class="panel">
+      <div class="panel-top">
+        <span class="panel-label">⌨️ Bàn phím</span>
+        <div class="mini-legend">
+          <span><i class="dot target"></i>Mục tiêu</span>
+          <span><i class="dot ok"></i>Đúng</span>
+          <span><i class="dot err"></i>Sai</span>
+        </div>
+      </div>
+      <div id="keyboard" class="keyboard"></div>
+    </section>
+  </div>
+
+  <!-- Popup sinh bài luyện ngón -->
+  <dialog id="drillModal" class="modal">
+    <div class="modal-head">
+      <strong>🏋️ Sinh bài luyện ngón</strong>
+      <button type="button" class="close-x" data-close="drillModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <label class="field">
+        <span>Kiểu bài</span>
+        <select id="drillType">
           <option value="scale_up_down">Chạy gam (Lên + Xuống)</option>
           <option value="scale_up">Chạy gam (Đi lên)</option>
-          <option value="intervals">Luyện quãng (Quãng 2, 3, 4, 5, 8)</option>
-          <option value="arpeggio">Hợp âm rải (Arpeggio 1-3-5-8-5-3)</option>
+          <option value="intervals">Luyện quãng (2, 3, 4, 5, 8)</option>
+          <option value="arpeggio">Hợp âm rải (1-3-5-8-5-3)</option>
         </select>
-
-        <select id="drillRootSelect" aria-label="Tông gốc">
-          <option value="60">Tông C (Đô)</option>
-          <option value="62">Tông D (Rê)</option>
-          <option value="64">Tông E (Mi)</option>
-          <option value="65">Tông F (Fa)</option>
-          <option value="67">Tông G (Sol)</option>
-          <option value="69">Tông A (La)</option>
-          <option value="71">Tông B (Si)</option>
+      </label>
+      <label class="field">
+        <span>Tông gốc</span>
+        <select id="drillRoot">
+          <option value="60">C (Đô)</option>
+          <option value="62">D (Rê)</option>
+          <option value="64">E (Mi)</option>
+          <option value="65">F (Fa)</option>
+          <option value="67">G (Sol)</option>
+          <option value="69">A (La)</option>
+          <option value="71">B (Si)</option>
         </select>
-
-        <select id="drillQualitySelect" aria-label="Tính chất gam/hợp âm">
-          <option value="major">Trưởng (Major)</option>
-          <option value="minor">Thứ (Minor)</option>
+      </label>
+      <label class="field">
+        <span>Tính chất</span>
+        <select id="drillQuality">
+          <option value="major">Trưởng</option>
+          <option value="minor">Thứ</option>
         </select>
+      </label>
+      <button id="applyDrillBtn" type="button" class="btn-apply">Áp dụng bài</button>
+    </div>
+  </dialog>
 
-        <button id="generateDrillBtn" type="button" class="btn btn-primary">Sinh &amp; Nạp Bài Luyện Ngón</button>
+  <!-- Popup thông tin (nút i tròn): hướng dẫn sheet/ngân/ngắt/hợp âm + danh sách nốt -->
+  <dialog id="infoModal" class="modal modal-wide">
+    <div class="modal-head">
+      <strong><span class="info-circle sm">i</span> Hướng dẫn &amp; Danh sách nốt</strong>
+      <button type="button" class="close-x" data-close="infoModal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="info-rules">
+        <p><b>Cao – thấp:</b> Nốt cao nằm trên dòng/khe cao, nốt trầm nằm thấp; có gạch ngang phụ là nốt phụ (như C4).</p>
+        <p><b>Ngân &amp; Ngắt:</b> <code>NGÂN</code> giữ âm ổn định trước khi nhả; <code>NGẮT</code> giữ im lặng gọn rồi sang nốt sau.</p>
+        <p><b>Hợp âm &amp; Tay bấm:</b> Nhiều nốt xếp dọc là hợp âm. Bấm đúng báo <b>XANH</b>, nhả phím nhảy nốt tiếp; sai/lệch báo <b>ĐỎ</b>.</p>
+        <p><b>Tắt lọc thoại:</b> Micro tự bật với <code>echoCancellation=false</code>, <code>noiseSuppression=false</code>, <code>autoGainControl=false</code>.</p>
       </div>
-    </section>
-
-    <main class="workspace">
-      <section class="card staff-card">
-        <div class="card-head">
-          <h2>Khuôn Nhạc &amp; Cao Độ Cao – Trầm</h2>
-          <div class="progress-pill" id="progressPill">Bước 1 / 8</div>
-        </div>
-        <canvas id="staffCanvas" width="960" height="250"></canvas>
-        <div class="coach-strip" id="coachStrip">
-          Đang tải hướng dẫn nốt...
-        </div>
-      </section>
-
-      <section class="card keyboard-card">
-        <div class="card-head">
-          <h2>Bàn Phím Organ / Piano Hướng Dẫn</h2>
-          <div class="legend">
-            <span><i class="dot dot-target"></i> Nốt cần bấm</span>
-            <span><i class="dot dot-green"></i> Đúng cao độ</span>
-            <span><i class="dot dot-red"></i> Sai / lệch cao độ</span>
-          </div>
-        </div>
-        <div id="keyboardContainer" class="keyboard"></div>
-      </section>
-
-      <section class="grid-2">
-        <section class="card">
-          <h2>Hướng Dẫn Thuần Thục Sheet &amp; Cao Độ</h2>
-          <ul class="guide-list">
-            <li><strong>Nhìn cao – thấp trên khuôn nhạc:</strong> nốt nằm càng cao trên dòng/khe càng thanh (âm cao), nằm càng thấp càng trầm. Nốt có gạch ngang cắt qua là nốt phụ (ví dụ C4 ở dưới dòng kẻ đầu tiên của khóa Sol).</li>
-            <li><strong>Phân biệt Nốt đơn, Hợp âm, Ngân &amp; Ngắt quãng:</strong> nhiều nốt xếp chồng là <strong>hợp âm</strong>; nốt có ký hiệu <code>[NGÂN]</code> cần giữ phím/tiếng ổn định; đoạn <code>[NGẮT QUÃNG]</code> là khoảng nghỉ để tay nhả gọn, tránh dính tiếng.</li>
-            <li><strong>Quy tắc luyện theo tay bấm:</strong> bấm đúng cao độ → báo <strong>XANH</strong> → <strong>nhả phím</strong> để nhảy sang nốt tiếp theo; nếu sai hoặc lệch quãng/cao độ → báo <strong>ĐỎ</strong> và chỉ rõ cao hơn hay thấp hơn.</li>
-            <li><strong>Nạp bài bất kỳ hoặc sinh bài luyện ngón:</strong> hỗ trợ file <code>.mid</code> / <code>.midi</code>, <code>.musicxml</code> / <code>.xml</code>, <code>.json</code>, hoặc sinh tự động bài chạy gam, quãng và hợp âm rải.</li>
-          </ul>
-        </section>
-
-        <section class="card">
-          <h2>Danh Sách Nốt / Sự Kiện Của Bài</h2>
-          <div id="eventQueue" class="event-queue"></div>
-          <div class="extra-controls">
-            <button id="resetSongBtn" type="button" class="btn btn-ghost">Làm lại từ đầu bài</button>
-            <button id="prevNoteBtn" type="button" class="btn btn-ghost">Nốt trước</button>
-            <button id="nextNoteBtn" type="button" class="btn btn-ghost">Bỏ qua nốt này</button>
-          </div>
-        </section>
-      </section>
-    </main>
-  </div>
+      <div id="queueList" class="queue-list"></div>
+    </div>
+  </dialog>
 
   <script src="app.js"></script>
 </body>
