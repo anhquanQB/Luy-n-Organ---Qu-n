@@ -10,7 +10,6 @@
 </head>
 <body>
   <div class="app">
-    <!-- Thanh điều khiển gọn bằng icon + popup -->
     <header class="bar">
       <div class="brand">
         <span class="icon-badge" aria-hidden="true">🎹</span>
@@ -38,19 +37,18 @@
         <button id="drillPopupBtn" type="button" class="icon-btn" title="Sinh bài luyện ngón">🏋️</button>
         <button id="resetBtn" type="button" class="icon-btn" title="Làm lại từ đầu">↺</button>
         <button id="prevBtn" type="button" class="icon-btn" title="Nốt trước">◀</button>
-        <button id="skipBtn" type="button" class="icon-btn" title="Bỏ qua nốt này">▶</button>
+        <button id="playBtn" type="button" class="icon-btn" title="Nghe thử bản nhạc">▶</button>
+        <button id="skipBtn" type="button" class="icon-btn" title="Bỏ qua nốt này">⏭</button>
         <button id="exportMidiBtn" type="button" class="icon-btn" title="Xuất file .mid">⬇</button>
       </div>
     </header>
 
-    <!-- Dải trạng thái xanh/đỏ -->
     <section id="statusBanner" class="banner neutral">
       <span id="statusDot" class="state-pill">MIC</span>
       <strong id="statusMsg">Đang khởi tạo micro...</strong>
       <span id="statusMeta" class="meta">--</span>
     </section>
 
-    <!-- Khuôn nhạc -->
     <section class="panel">
       <div class="panel-top">
         <span class="panel-label">🎼 Khuôn nhạc</span>
@@ -60,7 +58,6 @@
       <div id="noteHint" class="note-hint">--</div>
     </section>
 
-    <!-- Bàn phím -->
     <section class="panel">
       <div class="panel-top">
         <span class="panel-label">⌨️ Bàn phím</span>
@@ -74,7 +71,6 @@
     </section>
   </div>
 
-  <!-- Popup sinh bài luyện ngón -->
   <dialog id="drillModal" class="modal">
     <div class="modal-head">
       <strong>🏋️ Sinh bài luyện ngón</strong>
@@ -113,7 +109,6 @@
     </div>
   </dialog>
 
-  <!-- Popup thông tin (nút i tròn): hướng dẫn sheet/ngân/ngắt/hợp âm + danh sách nốt -->
   <dialog id="infoModal" class="modal modal-wide">
     <div class="modal-head">
       <strong><span class="info-circle sm">i</span> Hướng dẫn &amp; Danh sách nốt</strong>
